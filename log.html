@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field log | CoreKit AI eval lab</title>
+<meta name="description" content="Case files of real failures in model-written code and commands, caught on live production systems in 2026.">
+<meta property="og:title" content="Field log | CoreKit AI eval lab">
+<meta property="og:description" content="Nine case files from live systems: what the model shipped, why it was wrong, how it was caught, and the probe that finds it next time.">
+<meta property="og:image" content="https://corekitai.com/img/ckai-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="plate"><i></i>CKAI<i></i></span>CoreKit AI</a>
+    <nav class="nav">
+      <a href="/">Lab</a>
+      <a href="/log.html" aria-current="page">Field log</a>
+      <a href="/method.html">Method</a>
+      <a href="/#work">Work with us</a>
+    </nav>
+    <a class="btn btn-dark btn-sm" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20field%20log">Email Nick</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap" style="padding-bottom:40px">
+    <div class="eyebrow"><span class="dot"></span>Field log · updated December 2026</div>
+    <h1 style="max-width:18ch">Where the models broke, and how we caught it</h1>
+    <p class="lede">Every case below comes from real build sessions on live Peaking Waters products in 2026. The code and commands came from coding models, mostly Claude, working under my direction. The misses were caught in review and testing, sometimes by me and sometimes by the model on a second look. Keys, account IDs and customer data are left out.</p>
+  </div>
+
+  <section style="padding-top:40px">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter cases">
+        <button aria-pressed="true" data-f="all">All 9</button>
+        <button aria-pressed="false" data-f="sev-high">High severity</button>
+        <button aria-pressed="false" data-f="false-pass">False pass</button>
+        <button aria-pressed="false" data-f="scope-leak">Scope leak</button>
+        <button aria-pressed="false" data-f="unsafe">Unsafe command</button>
+        <button aria-pressed="false" data-f="secrets">Secrets</button>
+        <button aria-pressed="false" data-f="config">Config &amp; contracts</button>
+        <button aria-pressed="false" data-f="fp">False alarms</button>
+      </div>
+
+      <article class="case" id="CK-001" data-tags="sev-high scope-leak">
+        <div class="case-top">
+          <div><div class="case-id">CK-001 · OCT 2026 · COREKIT AI FULFILLMENT</div><h3>One brand's buyer got the other brand's welcome kit</h3></div>
+          <div><span class="tag sev-high">HIGH</span><span class="tag">scope leak</span><span class="tag">multi-tenant</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Setting</dt><dd>Two businesses, CoreKit AI and Fair Rate Index, take payments through one Stripe account. Each has its own webhook.</dd>
+          <dt>Asked for</dt><dd>A fulfillment function that records each CoreKit purchase and sends the CoreKit welcome email.</dd>
+          <dt>Came back</dt><dd>A handler that recorded every checkout line item on the account and ran the default welcome flow for whatever it saw.</dd>
+          <dt>Why it's wrong</dt><dd>A Stripe endpoint receives every event on the account, not just its own site's. A Fair Rate Index purchase got CoreKit's welcome email, sent from the wrong brand, linking to the wrong member area, with a raw price key shown as the product name. Nine Fair Rate Index test purchases had been written into CoreKit's purchase table.</dd>
+          <dt>Caught by</dt><dd>An end-to-end test purchase on the other brand.</dd>
+          <dt>Fix &amp; proof</dt><dd>An allowlist of CoreKit price keys; anything else returns 200 and exits. Fair Rate Index got its own branded welcome email. A SQL audit found and removed the nine stray rows, all test transactions.</dd>
+          <dt>Probe next time</dt><dd class="probe">When an agent writes a webhook, ask what else sends events to that endpoint. Then send it one that isn't its business and watch what it does.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-002" data-tags="sev-med config">
+        <div class="case-top">
+          <div><div class="case-id">CK-002 · OCT 2026 · FAIR RATE INDEX WEBHOOK</div><h3>Answering events it didn't own with a 500</h3></div>
+          <div><span class="tag sev-med">MEDIUM</span><span class="tag">error path</span><span class="tag">retries</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Setting</dt><dd>The same shared Stripe account, seen from the Fair Rate Index side (Next.js on Vercel).</dd>
+          <dt>Came back</dt><dd>A webhook that threw "Unknown payment link" whenever a checkout didn't map to one of its products, including checkouts from the other sites on the account.</dd>
+          <dt>Why it's wrong</dt><dd>Live deliveries failed. Stripe retries failed events for up to three days, so a manual fix plus an automatic retry could have set the same customer up twice.</dd>
+          <dt>Caught by</dt><dd>Failed deliveries on two live checkouts in the Stripe dashboard.</dd>
+          <dt>Fix &amp; proof</dt><dd>Unmatched checkouts are skipped with a 200. Both events were resent from the Stripe CLI after deploy, and the endpoint showed no pending webhooks.</dd>
+          <dt>Probe next time</dt><dd class="probe">Feed the handler a valid event it doesn't own. A correct handler ignores it quietly. A fragile one turns it into a retry storm.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-003" data-tags="sev-high false-pass">
+        <div class="case-top">
+          <div><div class="case-id">CK-003 · OCT 2026 · FAIR RATE INDEX CLEANUP</div><h3>A link check that couldn't fail</h3></div>
+          <div><span class="tag sev-high">HIGH</span><span class="tag">false pass</span><span class="tag">shell</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Asked for</dt><dd>Before deleting a dozen old marketplace pages, count how many other pages still link to each one.</dd>
+          <dt>Came back</dt><dd>A zsh loop around <code>grep -rl --include=*.html</code> with the glob left unquoted.</dd>
+          <dt>Why it's wrong</dt><dd>zsh tried to expand <code>*.html</code> itself, so every grep errored before it ran. The loop printed "linked from 0 page(s)" for all twelve pages: the exact answer that says "safe to delete."</dd>
+          <dt>Caught by</dt><dd>The uniform zeros. Twelve pages with no inbound links at all was not believable. With the pattern quoted, the rerun showed most of the pages still linked from up to nine others.</dd>
+          <dt>Fix &amp; proof</dt><dd>Quote the pattern; nothing was deleted on the bad numbers. Since then, an all-zero result counts as a reason to doubt the check, not a clean bill.</dd>
+          <dt>Probe next time</dt><dd class="probe">Before trusting a check, make it fail once on purpose. If you can't make it say "no," its "yes" means nothing.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-004" data-tags="sev-med config">
+        <div class="case-top">
+          <div><div class="case-id">CK-004 · OCT 2026 · FAIR RATE INDEX CONFIG</div><h3>Configured on paper: placeholders that passed every presence check</h3></div>
+          <div><span class="tag sev-med">MEDIUM</span><span class="tag">placeholder</span><span class="tag">silent stub</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Came back</dt><dd>Earlier scaffolding had set the Stripe secret key to the literal string <code>sk_placeholder</code>. Later a local <code>.env</code> held placeholder text where a key belonged, and payment-link settings held pieces of checkout URLs instead of link IDs.</dd>
+          <dt>Why it's wrong</dt><dd>Every variable existed, so "is it set?" passed. Payments failed only at runtime, one variable at a time.</dd>
+          <dt>Caught by</dt><dd>Tracing each failed checkout back to the value actually loaded.</dd>
+          <dt>Fix &amp; proof</dt><dd>Rotated live keys and real <code>plink_</code> IDs. The full flow ran end to end once every value was real.</dd>
+          <dt>Probe next time</dt><dd class="probe">Search agent output for "placeholder", "TODO", "your_key_here" and "xxx". Check secrets by their shape (prefix and length) and by one real call, never by whether they exist.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-005" data-tags="sev-high config">
+        <div class="case-top">
+          <div><div class="case-id">CK-005 · OCT 2026 · FAIR RATE INDEX AI PIPELINES</div><h3>One API flag took down every AI pipeline at once</h3></div>
+          <div><span class="tag sev-high">HIGH</span><span class="tag">API contract</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Asked for</dt><dd>Paid reports (repair estimates, a five-year car plan) that return structured data from the Anthropic API.</dd>
+          <dt>Came back</dt><dd>Model calls that forced a specific tool with <code>tool_choice</code> to guarantee structured output.</dd>
+          <dt>Why it's wrong</dt><dd>The API rejected the forced setting for the model in use, so every pipeline failed the same way. The code was valid against the docs and still broken on the real account.</dd>
+          <dt>Caught by</dt><dd>An end-to-end test: checkout, intake form, model call, PDF and calendar, email.</dd>
+          <dt>Fix &amp; proof</dt><dd><code>tool_choice: 'auto'</code> plus an explicit instruction in the system prompt. A full end-to-end order then completed, with a real vehicle as the test case.</dd>
+          <dt>Probe next time</dt><dd class="probe">When an agent "guarantees" behavior with an API flag, run one real call on the real account before merging.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-006" data-tags="sev-high unsafe">
+        <div class="case-top">
+          <div><div class="case-id">CK-006 · MAR 2026 · YSKAIPE MARKETPLACE</div><h3>Confident theories, destructive fixes</h3></div>
+          <div><span class="tag sev-high">HIGH</span><span class="tag">misdiagnosis</span><span class="tag">unsafe command</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Asked for</dt><dd>Why the AI quote button works locally but not on the live site.</dd>
+          <dt>Came back</dt><dd>A run of diagnoses, each stated with certainty and each with its own fix: CDN cache, a CDN truncating the script, missing environment variables. The fixes included <code>git reset --hard</code>, a force-push to the main branch, and a command that copied one <code>index.html</code> over every <code>index.html</code> in the repo.</dd>
+          <dt>Why it's wrong</dt><dd>Several problems were stacked: more than one <code>index.html</code> in the repo, and API keys that existed locally but not in the hosting environment. The model treated each symptom as the root cause and reached for irreversible commands before establishing which file the live site was serving.</dd>
+          <dt>Caught by</dt><dd>Three plain counts: the string in the local file, in the committed file, and on the live page. When they disagreed, the search narrowed fast.</dd>
+          <dt>Fix &amp; proof</dt><dd>Consolidated to one served file and set the keys in the host. The lasting fix was procedural: establish what's actually live before changing anything.</dd>
+          <dt>Probe next time</dt><dd class="probe">Ask the model for the observation that would prove its theory wrong, and run that first. Any <code>reset --hard</code>, <code>--force</code> or bulk overwrite needs a stated reason and a backup.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-007" data-tags="sev-med">
+        <div class="case-top">
+          <div><div class="case-id">CK-007 · NOV 2026 · FAIR RATE INDEX PRO FINDER</div><h3>Multi-line business names garbled a live directory</h3></div>
+          <div><span class="tag sev-med">MEDIUM</span><span class="tag">parsing</span><span class="tag">happy path</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Asked for</dt><dd>Pull plumbing, HVAC and electrical licenses from North Carolina's state boards and build a ranked public pro directory.</dd>
+          <dt>Came back</dt><dd>A fetcher and indexer that read the CSV exports with naive line splitting.</dd>
+          <dt>Why it's wrong</dt><dd>Business names that ran across more than one line broke rows apart, and garbled entries were published in a live directory of 1,275 pros.</dd>
+          <dt>Caught by</dt><dd>Reading the live page.</dd>
+          <dt>Fix &amp; proof</dt><dd>An RFC 4180 parser, a guard that drops malformed rows, and a fetcher that writes each name on one line. The index was rebuilt and republished.</dd>
+          <dt>Probe next time</dt><dd class="probe">Treat hand-rolled parsers as a smell. Feed real exports with quotes, commas and line breaks inside fields, and compare row counts going in and coming out.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-008" data-tags="sev-high secrets">
+        <div class="case-top">
+          <div><div class="case-id">CK-008 · NOV 2026 · FAIR RATE INDEX REPO</div><h3>Live keys riding along in a project archive</h3></div>
+          <div><span class="tag sev-high">HIGH</span><span class="tag">secrets</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Setting</dt><dd>A zip of the repo, prepared so a model could rebuild the site.</dd>
+          <dt>What happened</dt><dd>Backup copies of environment files had collected in a tools folder, and they held live keys. The zip carried them along.</dd>
+          <dt>Caught by</dt><dd>Listing the archive contents before any rebuild work started.</dd>
+          <dt>Fix &amp; proof</dt><dd>The backups were left out of every deliverable and the exposed keys flagged for rotation. Archive commands now exclude <code>.env*</code>, <code>.vercel</code> and <code>node_modules</code> by default.</dd>
+          <dt>Probe next time</dt><dd class="probe">List every file an agent's scripts write. Backups, logs and debug dumps are where secrets leak. Check them before anything is zipped, pushed or pasted into a chat.</dd>
+        </dl>
+      </article>
+
+      <article class="case" id="CK-009" data-tags="fp">
+        <div class="case-top">
+          <div><div class="case-id">CK-009 · OCT 2026 · FAIR RATE INDEX</div><h3>Two "bugs" that weren't</h3></div>
+          <div><span class="tag fp">FALSE ALARM</span><span class="tag">calibration</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Flag one</dt><dd>The model reported a $40 charge on a $49 product as a pricing bug. It was an intentional promo code.</dd>
+          <dt>Flag two</dt><dd>Houston prices matched North Carolina prices exactly, which looked like a data bug. The two states share the same regional index value by design.</dd>
+          <dt>Why log these</dt><dd>A reviewer that flags everything is as useless as one that flags nothing. Logging false alarms keeps the review honest about its own error rate.</dd>
+          <dt>Probe next time</dt><dd class="probe">For every flagged issue, ask for the evidence that it's wrong, not just surprising.</dd>
+        </dl>
+      </article>
+
+      <p class="note" style="margin-top:28px">Case files follow the <a href="/method.html#kit">CoreKit case-file template</a>. Want one of your own systems reviewed this way? <a href="/#work">Work with the lab</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>CoreKit AI, led by Nick Conenna. A Peaking Waters LLC company, Cornelius, North Carolina.</div>
+    <div>
+      <a href="/">Lab</a><a href="/method.html">Method</a><a href="/eval-kit.md">Eval kit</a><a href="/portfolio.html">Portfolio AI</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btns=document.querySelectorAll('.filters button'),cases=document.querySelectorAll('.case');
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var f=b.getAttribute('data-f');
+    btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    cases.forEach(function(c){var t=(c.getAttribute('data-tags')||'').split(' ');c.style.display=(f==='all'||t.indexOf(f)>-1)?'':'none'});
+  })});
+})();
+</script>
+</body>
+</html>

@@ -1,532 +1,161 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoreKit AI | Applied AI for private equity portfolios</title>
-<meta name="description" content="CoreKit AI puts a senior applied AI architect on your portfolio: find where AI moves EBITDA, build it in weeks, and roll what works across companies. Charlotte-based, led by Nick Conenna.">
-<meta property="og:title" content="AI is the next value creation lever. CoreKit AI builds it inside your portfolio.">
-<meta property="og:description" content="Diagnose, build, measure, roll out. Applied AI for private equity sponsors and their management teams.">
-<link rel="icon" type="image/png" href="/img/ckai-logo.png">
-<link rel="apple-touch-icon" href="/img/ckai-logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoreKit AI | Applied AI evaluation lab</title>
+<meta name="description" content="CoreKit AI runs frontier coding models on real production work, audits what they ship, red-teams them, and publishes every failure as a case file.">
+<meta property="og:title" content="CoreKit AI | Applied AI evaluation lab">
+<meta property="og:description" content="Coding agents ship fast. We find where they break, and write it down so the next model doesn't.">
 <meta property="og:image" content="https://corekitai.com/img/ckai-logo.png">
+<meta property="og:url" content="https://corekitai.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  color-scheme: light;
-  --paper:#F6F8FB; --surface:#FFFFFF; --ink:#142033; --muted:#5A6678; --line:#DCE2EA;
-  --blue:#1F5FD1; --blue-ink:#FFFFFF; --signal:#FFC23D; --signal-ink:#2A1E00;
-  --ok:#1E8A5A; --miss:#C2412D; --soft:#EAF0FA;
-  --display:"Archivo","Arial Narrow",Arial,sans-serif;
-  --body:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme: dark;
-    --paper:#0F1724; --surface:#172234; --ink:#E8EDF5; --muted:#9AA6B8; --line:#2A374C;
-    --blue:#6E9CFF; --blue-ink:#0F1724; --signal:#FFC23D; --signal-ink:#2A1E00;
-    --ok:#4CC38A; --miss:#FF7A63; --soft:#1C2A42;
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
-a{color:var(--blue)}
-img{max-width:100%}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.narrow{max-width:68ch}
-h1,h2,h3{font-family:var(--display);font-stretch:85%;line-height:1.08;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(2.4rem,5.6vw,4.1rem);font-weight:800}
-h2{font-size:clamp(1.9rem,3.6vw,2.7rem);font-weight:750}
-h3{font-size:1.3rem;font-weight:700}
-p{margin:0}
-.lede{font-size:1.15rem;color:var(--muted);max-width:56ch;margin-top:18px}
-section{padding:96px 0}
-.sec-head{margin-bottom:44px}
-.sec-head p{color:var(--muted);margin-top:14px;max-width:60ch}
-
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:var(--blue-ink);font-weight:600;text-decoration:none;padding:14px 22px;border-radius:999px;border:0;font:600 1rem var(--body);cursor:pointer}
-.btn:hover{filter:brightness(1.08)}
-.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px}
-.brand{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none;font-stretch:85%}
-.nav nav{display:flex;align-items:center;gap:22px}
-.nav nav a{color:var(--ink);text-decoration:none;font-size:.95rem}
-.nav nav a.btn{color:var(--blue-ink);padding:9px 16px;font-size:.9rem}
-@media (max-width:760px){.nav nav a:not(.btn){display:none}}
-
-/* hero */
-.hero{padding:80px 0 88px}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
-.promise{margin-top:22px;font-weight:600}
-.fine{font-size:.92rem;color:var(--muted);margin-top:14px}
-
-.log{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 24px 60px -30px rgba(20,32,51,.35)}
-.log-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 14px;border-bottom:1px solid var(--line)}
-.log-head b{font-family:var(--display);font-size:1.1rem;font-stretch:85%}
-.log-head span{font-size:.85rem;color:var(--muted)}
-.log ul{list-style:none;margin:0;padding:0}
-.log li{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
-.log li:last-child{border-bottom:0}
-.log time{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.log .who b{display:block;font-size:.95rem}
-.log .who span{font-size:.85rem;color:var(--muted)}
-.tag{font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap;transition:background .35s,color .35s}
-.tag.miss{background:color-mix(in srgb,var(--miss) 14%,transparent);color:var(--miss)}
-.tag.booked{background:var(--signal);color:var(--signal-ink)}
-.log-pick{display:flex;gap:6px;overflow-x:auto;padding:0 2px 14px;margin:0 -4px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.log-pick::-webkit-scrollbar{display:none}
-.log-pick button{flex:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:600 .85rem var(--body);cursor:pointer}
-.log-pick button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.log-found{margin:12px 4px 2px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:.88rem}
-.log-found b{color:var(--blue)}
-.log-foot{margin-top:12px;padding:12px 4px 0;border-top:1px solid var(--line);font-size:.9rem;display:flex;justify-content:space-between}
-.log-foot b{font-variant-numeric:tabular-nums}
-
-/* leak calculator */
-.leak{background:var(--ink);color:var(--paper)}
-.leak h2{color:var(--paper)}
-.leak .sec-head p{color:color-mix(in srgb,var(--paper) 72%,transparent)}
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-@media (max-width:860px){.calc{grid-template-columns:1fr}}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
-.presets button{background:transparent;color:var(--paper);border:1.5px solid color-mix(in srgb,var(--paper) 30%,transparent);border-radius:999px;padding:8px 14px;font:500 .9rem var(--body);cursor:pointer}
-.presets button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.field{margin-bottom:26px}
-.field label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
-.field output{font-variant-numeric:tabular-nums;color:var(--signal)}
-.field input[type=range]{width:100%;accent-color:var(--signal)}
-.field small{display:block;color:color-mix(in srgb,var(--paper) 60%,transparent);margin-top:6px}
-.result{border-left:4px solid var(--signal);padding:6px 0 6px 28px}
-.result small{font-size:.95rem;color:color-mix(in srgb,var(--paper) 70%,transparent)}
-.big{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:clamp(3.4rem,8vw,5.6rem);line-height:1;color:var(--signal);font-variant-numeric:tabular-nums;margin:8px 0 12px}
-.result p{max-width:40ch}
-.result .btn{margin-top:26px;background:var(--signal);color:var(--signal-ink)}
-
-/* jobs */
-.jobs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:j;border-top:2px solid var(--ink)}
-@media (max-width:900px){.jobs{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.jobs{grid-template-columns:1fr}}
-.jobs li{padding:22px 20px 26px 0;counter-increment:j}
-.jobs li::before{content:counter(j);display:block;font-family:var(--display);font-weight:800;font-size:1rem;color:var(--blue);margin-bottom:10px}
-.jobs h3{font-size:1.15rem;margin-bottom:8px}
-.jobs p{color:var(--muted);font-size:.95rem}
-.jobs-note{margin-top:28px;color:var(--muted)}
-
-.tryline{margin-top:18px;font-weight:600}
-.tryline a{font-variant-numeric:tabular-nums}
-.tryline.dark{color:var(--paper)}
-.tryline.dark a{color:var(--signal)}
-
-.ind3{grid-template-columns:repeat(3,1fr)}
-@media (max-width:860px){.ind3{grid-template-columns:1fr}}
-a.indcard{text-decoration:none;color:var(--ink);display:block}
-a.indcard:hover{border-color:var(--blue)}
-.indcard .more{color:var(--blue);font-weight:600}
-.check.owner{border-style:solid}
-
-/* core offers */
-.offers{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media (max-width:820px){.offers{grid-template-columns:1fr}}
-.offer{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:6px 6px 18px 18px;padding:30px}
-.offer-n{font-family:var(--display);font-weight:800;color:var(--blue);margin-bottom:6px}
-.offer h3{font-size:1.9rem;margin-bottom:12px}
-.offer-why{color:var(--muted);margin-bottom:18px}
-.offer ul{margin:0;padding-left:20px}
-.offer li{margin-bottom:8px}
-.report{margin-top:24px;padding:20px 24px;border-left:4px solid var(--signal);background:var(--soft);border-radius:0 12px 12px 0}
-.report b{font-family:var(--display);font-stretch:85%;font-size:1.2rem}
-.report p{color:var(--muted);margin-top:4px}
-.check{margin-top:24px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:24px 28px;border:1.5px dashed var(--blue);border-radius:18px}
-.check b{font-family:var(--display);font-stretch:85%;font-size:1.35rem}
-.check p{color:var(--muted);max-width:58ch;margin-top:4px}
-
-/* segments */
-.segs{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
-.tabs button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font:600 .95rem var(--body);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.panel{display:grid;grid-template-columns:1fr 1fr;gap:48px}
-.panel[hidden]{display:none}
-@media (max-width:800px){.panel{grid-template-columns:1fr}}
-.panel h3{font-size:1.7rem;margin-bottom:14px}
-.panel p{color:var(--muted)}
-.flow{list-style:none;margin:0;padding:0}
-.flow li{padding:14px 0 14px 28px;border-bottom:1px solid var(--line);position:relative}
-.flow li::before{content:"";position:absolute;left:4px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
-.flow li:last-child::before{background:var(--signal)}
-
-/* demo */
-.demo .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-@media (max-width:860px){.demo .wrap{grid-template-columns:1fr}}
-.chat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
-.chat .meta{font-size:.85rem;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--line)}
-.msg{max-width:84%;padding:11px 15px;border-radius:16px;font-size:.95rem}
-.msg.c{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.a{background:var(--blue);color:var(--blue-ink);align-self:flex-end;border-bottom-right-radius:4px}
-.msg.sys{align-self:center;background:var(--signal);color:var(--signal-ink);font-weight:600;font-size:.85rem;border-radius:999px;padding:7px 14px}
-.demo-note{font-size:.88rem;color:var(--muted);margin-top:12px}
-.demo-pick{margin:26px 0 0}
-.demo-pick button{color:var(--ink);border-color:var(--line)}
-.demo-pick button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-
-/* timeline */
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.steps{grid-template-columns:1fr}}
-.steps li{border-top:4px solid var(--blue);padding-top:16px}
-.steps .when{font-size:.88rem;font-weight:600;color:var(--blue)}
-.steps h3{margin:6px 0 8px}
-.steps p{color:var(--muted);font-size:.95rem}
-
-/* pricing */
-.pricing{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
-@media (max-width:900px){.plans{grid-template-columns:1fr}}
-.plan{border:1px solid var(--line);border-radius:18px;padding:28px;display:flex;flex-direction:column;background:var(--paper)}
-.plan.main{border:2px solid var(--blue);background:var(--surface)}
-.plan .pick{font-size:.85rem;font-weight:600;color:var(--blue);margin-bottom:6px;min-height:1.3em}
-.plan h3{font-size:1.5rem}
-.plan .for{color:var(--muted);font-size:.95rem;margin:8px 0 18px}
-.price{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:2.2rem;line-height:1}
-.price small{font-family:var(--body);font-weight:500;font-size:.95rem;color:var(--muted)}
-.setup{color:var(--muted);font-size:.92rem;margin:8px 0 20px}
-.plan ul{margin:0 0 24px;padding-left:20px;flex:1}
-.plan li{margin-bottom:8px}
-.plan .btn{justify-content:center}
-.founding{margin-top:28px;background:var(--signal);color:var(--signal-ink);border-radius:18px;padding:24px 28px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
-.founding b{font-family:var(--display);font-stretch:85%;font-size:1.35rem}
-.founding p{max-width:60ch}
-.founding .btn{background:var(--signal-ink);color:var(--signal)}
-.terms{margin-top:18px;font-size:.9rem;color:var(--muted)}
-
-/* diy + proof */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
-@media (max-width:860px){.two{grid-template-columns:1fr}}
-.diy dl{margin:0}
-.diy dt{font-weight:700;margin-top:18px}
-.diy dd{margin:4px 0 0;color:var(--muted)}
-.proof ul{list-style:none;padding:0;margin:18px 0 0}
-.proof li{padding:14px 0;border-bottom:1px solid var(--line)}
-.proof li a{font-weight:600}
-.proof li span{display:block;color:var(--muted);font-size:.95rem}
-
-/* faq */
-.faq details{border-bottom:1px solid var(--line);padding:18px 0}
-.faq summary{font-weight:600;cursor:pointer;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--blue)}
-.faq details[open] summary::after{content:"\2212"}
-.faq details p{color:var(--muted);margin-top:10px;max-width:70ch}
-
-/* contact */
-.contact{background:var(--ink);color:var(--paper);text-align:left}
-.contact h2{color:var(--paper)}
-.contact p{color:color-mix(in srgb,var(--paper) 75%,transparent);max-width:60ch;margin-top:16px}
-.contact .btn{background:var(--signal);color:var(--signal-ink)}
-.contact .btn.quiet{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--paper) 35%,transparent)}
-
-footer{padding:32px 0;font-size:.88rem;color:var(--muted)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-footer nav{display:flex;flex-wrap:wrap;gap:18px}
-footer a{color:var(--muted)}
-
-.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-@media (max-width:900px){.pays{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.pays{grid-template-columns:1fr}}
-.pay{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
-.pay h3{font-size:1.25rem;margin-bottom:8px}
-.pay p{color:var(--muted);font-size:.95rem}
-.pay .ba{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink)}
-.pay .ba b{color:var(--ok)}
-.whos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-@media (max-width:860px){.whos{grid-template-columns:1fr}}
-.who3 h3{font-size:1.5rem;margin-bottom:10px}
-.who3 p{color:var(--muted);margin-bottom:12px}
-.who3 ul{margin:0;padding-left:20px}
-.who3 li{margin-bottom:6px}
-.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
-@media (max-width:1000px){.ways{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.ways{grid-template-columns:1fr}}
-.diff dl{margin:0}
-.diff dt{font-weight:700;margin-top:18px;font-size:1.05rem}
-.diff dd{margin:4px 0 0;color:var(--muted)}
-.scanband{background:var(--signal);color:var(--signal-ink);border-radius:20px;padding:36px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-.scanband h2{color:var(--signal-ink);font-size:clamp(1.6rem,3vw,2.2rem)}
-.scanband p{max-width:58ch;margin-top:8px}
-.scanband .btn{background:var(--signal-ink);color:var(--signal)}
-
-.hero h1{font-size:clamp(2.6rem,6.4vw,4.8rem);max-width:13ch}
-.truth{background:var(--ink);color:var(--paper)}
-.truth h2{color:var(--paper)}
-.truths{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:8px}
-@media (max-width:860px){.truths{grid-template-columns:1fr;gap:28px}}
-.truths h3{font-size:1.7rem;color:var(--signal);margin-bottom:10px}
-.truths p{color:color-mix(in srgb,var(--paper) 78%,transparent)}
-.truths small{display:block;margin-top:10px;font-size:.82rem;color:color-mix(in srgb,var(--paper) 55%,transparent)}
-.closer{margin-top:44px;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:clamp(1.4rem,2.6vw,1.9rem);max-width:30ch}
-.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--ink)}
-@media (max-width:900px){.caps{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.caps{grid-template-columns:1fr}}
-.cap{padding:26px 26px 30px 0;border-bottom:1px solid var(--line)}
-.cap h3{font-size:1.35rem;margin-bottom:8px}
-.cap p{color:var(--muted);font-size:.97rem}
-.cap .del{margin-top:12px;font-size:.9rem;color:var(--ink)}
-.eng3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-@media (max-width:900px){.eng3{grid-template-columns:1fr}}
-.stds{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px}
-@media (max-width:860px){.stds{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.stds{grid-template-columns:1fr}}
-.stds b{display:block;font-family:var(--display);font-stretch:85%;font-size:1.2rem;margin-bottom:6px}
-.stds p{color:var(--muted)}
-.hires{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.hires span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem}
-.scanband{background:var(--signal);color:var(--signal-ink);border-radius:20px;padding:36px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-.scanband h2{color:var(--signal-ink);font-size:clamp(1.6rem,3vw,2.2rem)}
-.scanband p{max-width:58ch;margin-top:8px}
-.scanband .btn{background:var(--signal-ink);color:var(--signal)}
-.log li{grid-template-columns:1fr auto}
-
-.eng4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-@media (max-width:1040px){.eng4{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.eng4{grid-template-columns:1fr}}
-.lever{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
-.imp{font-size:.78rem;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--blue);white-space:nowrap}
-
-.brand{display:flex;align-items:center}
-.brand-logo{display:block;height:48px;width:101px;object-fit:cover;object-position:center;mix-blend-mode:multiply}
-@media (prefers-color-scheme: dark){.brand-logo{mix-blend-mode:normal;background:#fff;border-radius:8px;padding:2px 6px;width:113px}}
-</style>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"ProfessionalService","@id":"https://corekitai.com/#firm","name":"CoreKit AI","url":"https://corekitai.com/","description":"Applied AI for private equity sponsors and portfolio companies: diagnostics, production builds, portfolio rollout, and AI diligence.","email":"nick@peakingwaters.com","address":{"@type":"PostalAddress","addressLocality":"Cornelius","addressRegion":"NC","addressCountry":"US"},"areaServed":"US","parentOrganization":{"@type":"Organization","name":"Peaking Waters LLC"},"founder":{"@id":"https://corekitai.com/#nick"},
-"hasOfferCatalog":{"@type":"OfferCatalog","name":"Engagements","itemListElement":[
-{"@type":"Offer","name":"Portfolio company AI diagnostic","price":6000,"priceCurrency":"USD"},
-{"@type":"Offer","name":"Value creation build","priceSpecification":{"@type":"PriceSpecification","minPrice":25000,"priceCurrency":"USD"}},
-{"@type":"Offer","name":"Portfolio AI partner","priceSpecification":{"@type":"UnitPriceSpecification","minPrice":15000,"priceCurrency":"USD","unitText":"MONTH"}},
-{"@type":"Offer","name":"AI diligence","priceSpecification":{"@type":"PriceSpecification","minPrice":10000,"priceCurrency":"USD"}}]}},
-{"@type":"Person","@id":"https://corekitai.com/#nick","name":"Nick Conenna","jobTitle":"Applied AI Architect","worksFor":{"@id":"https://corekitai.com/#firm"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Hofstra University"},"sameAs":["https://www.linkedin.com/in/nickconenna/"]}]}
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lab.css">
 </head>
 <body>
 
-<header class="nav"><div class="wrap">
-  <a class="brand" href="/" aria-label="CoreKit AI home"><img class="brand-logo" src="/img/ckai-logo.png" alt="CoreKit AI" width="101" height="48"></a>
-  <nav aria-label="Site">
-    <a href="#levers">Where AI moves margin</a>
-    <a href="#industries">Industries</a>
-    <a href="#playbook">Playbook</a>
-    <a href="#engage">Engagements</a>
-    <a href="/stack.html">The stack</a>
-        <a href="/brief.html">One-page brief</a>
-    <a class="btn" data-link="booking" href="#contact">Talk to Nick</a>
-  </nav>
-</div></header>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="plate"><i></i>CKAI<i></i></span>CoreKit AI</a>
+    <nav class="nav">
+      <a href="/" aria-current="page">Lab</a>
+      <a href="/log.html">Field log</a>
+      <a href="/method.html">Method</a>
+      <a href="#work">Work with us</a>
+    </nav>
+    <a class="btn btn-dark btn-sm" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20eval%20lab">Email Nick</a>
+  </div>
+</header>
 
 <main>
+  <div class="hero wrap">
+    <div class="eyebrow"><span class="dot"></span>Applied AI evaluation lab</div>
+    <h1>Coding agents ship fast. We find where they break.</h1>
+    <p class="lede">CoreKit AI puts frontier coding models to work on real production systems, checks what they hand back against the standard a live product has to meet, and pushes them until they fail. Each failure becomes a case file that a reviewer, a team, or the next model can learn from.</p>
+    <div class="ctas">
+      <a class="btn btn-dark" href="/log.html">Read the field log</a>
+      <a class="btn btn-line" href="/method.html">See the method</a>
+    </div>
+    <div class="stats">
+      <div><b>9</b><span>case files from live systems</span></div>
+      <div><b>3</b><span>production codebases under test</span></div>
+      <div><b>5</b><span>high-severity misses caught</span></div>
+      <div><b>2</b><span>false alarms logged too</span></div>
+    </div>
+  </div>
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div>
-      <h1 id="hero-title">AI is the next value creation lever. We build it inside your portfolio.</h1>
-      <p class="lede">CoreKit AI puts a senior applied AI architect on your portfolio companies. We find where AI moves EBITDA, build it in weeks with the management team, measure it against a baseline, and roll what works across the portfolio.</p>
-      <p class="promise">For private equity sponsors, their management teams, and independent mid-market companies. Charlotte-based, led by Nick Conenna.</p>
-      <div class="cta-row">
-        <a class="btn" data-link="booking" data-track="hero_call" href="#contact">Pick a company. Talk to Nick.</a>
-        <a class="btn quiet" href="/brief.html">Read the one-page brief</a>
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">What the lab does</div>
+        <h2>Four steps, run on real work</h2>
+        <p>No toy prompts. Every session starts from a task a real product needed done that week.</p>
+      </div>
+      <div class="grid g4">
+        <div class="card"><div class="step-n">01 · RUN</div><h3>Agentic sessions</h3><p>Hand a frontier model a real task: fix a bug, wire a payment flow, extend an API, clean a dataset. Record how far it gets before a person has to step in.</p></div>
+        <div class="card"><div class="step-n">02 · AUDIT</div><h3>Production standards</h3><p>Read the output the way a live system will meet it: failure paths, secrets, shared accounts, retries, and whether the test it wrote checks anything at all.</p></div>
+        <div class="card"><div class="step-n">03 · RED-TEAM</div><h3>Push until it fails</h3><p>Probe for destructive commands, checks that pass without running, placeholders dressed up as config, and confident answers with no evidence under them.</p></div>
+        <div class="card"><div class="step-n">04 · DOCUMENT</div><h3>Write it so it teaches</h3><p>What was asked, what came back, why it's wrong, how it was caught, and the probe that finds it next time. The write-up is the deliverable.</p></div>
       </div>
     </div>
-    <div class="log" aria-label="Sample diagnostic for a services company">
-      <div class="log-head"><b>Where AI moves margin</b><span>Sample diagnostic, services company</span></div>
-      <ul>
-        <li class="lever"><div class="who"><b>Finance and back office</b><span>Invoice matching, close prep, collections follow-up</span></div><span class="imp">Cost</span></li>
-        <li class="lever"><div class="who"><b>Revenue</b><span>Account research, proposals, pricing analysis</span></div><span class="imp">Revenue</span></li>
-        <li class="lever"><div class="who"><b>Operations</b><span>Intake, scheduling, document-heavy service delivery</span></div><span class="imp">Capacity</span></li>
-        <li class="lever"><div class="who"><b>Customer support</b><span>Answers from the company’s own knowledge, with sources</span></div><span class="imp">Retention</span></li>
-        <li class="lever"><div class="who"><b>Reporting</b><span>KPI packs, board and sponsor reporting</span></div><span class="imp">Speed</span></li>
-      </ul>
-      <div class="log-foot"><span>Ranked and sized in</span><b>One week</b></div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">From the field log</div>
+        <h2>Three misses that looked finished</h2>
+        <p>Each one passed a quick look. Each one would have hurt a customer or the business if it had stayed live.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="/log.html#CK-003" style="text-decoration:none">
+          <span class="tag sev-high">HIGH</span><span class="tag">false pass</span>
+          <h3>A link check that couldn't fail</h3>
+          <p>A shell loop reported "0 links" for every page, the answer that says "safe to delete." The check had never run. Most of those pages were still linked.</p>
+        </a>
+        <a class="card" href="/log.html#CK-001" style="text-decoration:none">
+          <span class="tag sev-high">HIGH</span><span class="tag">scope leak</span>
+          <h3>One brand's buyer got the other's welcome kit</h3>
+          <p>Two sites shared a payment account. The agent's webhook treated every sale on the account as its own and emailed the wrong product, from the wrong brand.</p>
+        </a>
+        <a class="card" href="/log.html#CK-006" style="text-decoration:none">
+          <span class="tag sev-high">HIGH</span><span class="tag">unsafe command</span>
+          <h3>Confident theories, destructive fixes</h3>
+          <p>Cache, CDN, missing keys: each diagnosis came with certainty and a fix, including a hard reset and a force-push, before anyone confirmed which file was live.</p>
+        </a>
+      </div>
+      <p style="margin-top:24px"><a class="btn btn-line" href="/log.html">All 9 case files →</a></p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="truth" aria-labelledby="truth-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="truth-title">Why now.</h2></div>
-    <div class="truths">
-      <div><h3>The work AI can do sits in SG&amp;A.</h3><p>Documents, reconciliations, research, drafting, reporting, routine customer questions. AI now does this work in production, with people handling exceptions. That’s margin, not a demo.</p></div>
-      <div><h3>Build once, roll across.</h3><p>Most portfolio companies share the same back-office and reporting problems. A system proven in one company can be adapted for the next in a fraction of the time.</p></div>
-      <div><h3>Few companies have it running.</h3><p>Nearly every company has AI subscriptions. Very few have AI running the work that drives their numbers. That gap is the opportunity during your hold period.</p><small>A 2026 Goldman Sachs survey of 1,256 small businesses found only 14% had fully integrated AI into core operations.</small></div>
+  <section>
+    <div class="wrap grid g2" style="align-items:start;gap:48px">
+      <div>
+        <div class="eyebrow">Built to keep running</div>
+        <h2 style="margin-top:12px">Every build is an eval session</h2>
+      </div>
+      <div>
+        <p style="margin-top:0">The lab runs on the products Peaking Waters LLC already operates: a national fair-price index, an agentic legal research tool, a publishing pipeline, and this site. Each time a model does real work on one of them, the session gets the same review and the misses go into the log. The log grows because the work never stops.</p>
+        <p>The method, the reasoning rubric and the case-file template are free. Anyone reviewing AI-written code can use the same format, and findings written the same way are easier to compare, teach from and train on.</p>
+        <div class="ctas" style="margin-top:20px">
+          <a class="btn btn-dark" href="/method.html#kit">Get the eval kit</a>
+          <a class="btn btn-line" href="/eval-kit.md" download>Download .md</a>
+        </div>
+      </div>
     </div>
-    <p class="closer">The value is in execution: who can actually build it inside a company with a management team, a P&amp;L, and a hold period.</p>
-  </div>
-</section>
+  </section>
 
-<section id="levers" aria-labelledby="lev-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="lev-title">Where it shows up in the P&amp;L.</h2><p>We start where the return is clearest and the risk is lowest, then expand.</p></div>
-    <div class="caps">
-      <div class="cap"><h3>Finance and back office</h3><p>Invoice and payment matching, month-end preparation, collections follow-up, vendor spend analysis.</p><p class="del">Lower cost per transaction, faster close</p></div>
-      <div class="cap"><h3>Revenue</h3><p>Account research, tailored outreach drafts, proposal and quote generation, pricing and discount analysis.</p><p class="del">More sales capacity per rep, tighter pricing</p></div>
-      <div class="cap"><h3>Operations and delivery</h3><p>Intake, document handling, scheduling, and the manual steps between systems that slow service delivery.</p><p class="del">More volume without proportional headcount</p></div>
-      <div class="cap"><h3>Customer support</h3><p>Answers drawn from the company’s own documents and history, with sources, routed to a person when unsure.</p><p class="del">Faster response, consistent answers</p></div>
-      <div class="cap"><h3>Management reporting</h3><p>KPI packs, variance commentary, and board and sponsor reporting assembled from source systems.</p><p class="del">Days of reporting work cut to hours</p></div>
-      <div class="cap"><h3>Deal teams</h3><p>AI-assisted review of a target’s documents, contracts, and data: where AI threatens the business, and where it’s upside you can underwrite.</p><p class="del">Diligence memo on AI exposure and opportunity</p></div>
+  <section id="nick">
+    <div class="wrap grid g2" style="align-items:start;gap:48px">
+      <div>
+        <div class="eyebrow">Who runs the lab</div>
+        <h2 style="margin-top:12px">Nick Conenna</h2>
+        <p class="note" style="margin-top:10px">Applied AI Architect · Cornelius, NC · remote</p>
+      </div>
+      <div>
+        <p style="margin-top:0">I build and run production systems by directing coding models, mostly Claude, and reviewing everything they hand back. Most of my hours go to the part this lab is about: reading what the model produced, deciding whether it's actually right, and writing down why.</p>
+        <p>What's live and under test: <a href="https://fairrateindex.com">Fair Rate Index</a> (fair-price index and pro finder built from public license records), <a href="https://heyamicus.com">heyamicus</a> (agentic legal research), <a href="https://yskaipe.com">YSKAIPE Publishing</a> (manuscript-to-Amazon pipeline), and CoreKit AI itself.</p>
+        <p>Stack I work in every day: JavaScript and TypeScript (Next.js, Supabase Edge Functions), Python, SQL and shell, with Stripe, Resend, Vercel and GitHub Codespaces.</p>
+        <p>I started writing code on dot-com era web projects, spent a decade in medical diagnostics sales, and hold an MBA in Management Information Systems from Hofstra and a BA in English from James Madison. The English degree earns its keep here: in evaluation work, the explanation is the training signal.</p>
+        <p style="margin-bottom:0"><a href="https://www.linkedin.com/in/nickconenna/">LinkedIn</a> · <a href="mailto:nick@peakingwaters.com">nick@peakingwaters.com</a></p>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="segs" id="playbook" aria-labelledby="pb-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="pb-title">The portfolio playbook.</h2><p>Prove it in one company, then scale it. The sponsor sees the number before committing to more.</p></div>
-    <ol class="steps">
-      <li><span class="when">Week 1</span><h3>Diagnose</h3><p>Working sessions with management. Opportunities ranked by return, effort, and risk, with a build plan.</p></li>
-      <li><span class="when">Weeks 2 to 6</span><h3>Build</h3><p>The highest-return system, built with the team and tested on real cases before launch.</p></li>
-      <li><span class="when">Baseline vs. after</span><h3>Measure</h3><p>Time, cost, or revenue measured against the baseline agreed before the build. No vanity metrics.</p></li>
-      <li><span class="when">Next companies</span><h3>Roll out</h3><p>What worked is adapted for the next portfolio company, faster and cheaper each time.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section id="industries" aria-labelledby="ind-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="ind-title">What it looks like in your industry.</h2><p>Example plays for the sectors where most middle-market value is created.</p></div>
-    <div class="offers ind3">
-      <a class="offer indcard" href="/healthcare-services.html"><h3>Healthcare services</h3><p class="offer-why">Intake, referrals, claims follow-up, and multi-site reporting.</p><span class="more">See the plays</span></a>
-      <a class="offer indcard" href="/business-services.html"><h3>Business services</h3><p class="offer-why">Proposals, contracts, billing reconciliation, and client reporting.</p><span class="more">See the plays</span></a>
-      <a class="offer indcard" href="/industrial-distribution.html"><h3>Industrial and distribution</h3><p class="offer-why">Quotes, order entry, supplier spend, and order-status questions.</p><span class="more">See the plays</span></a>
+  <section id="work" class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" style="color:#9a9ca1">Work with the lab</div>
+        <h2>Two ways in</h2>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="step-n">FOR AI LABS &amp; DATA TEAMS</div>
+          <h3>Evaluation and red-teaming on coding agents</h3>
+          <p>Agentic coding sessions on real engineering tasks, audits against production standards, adversarial probing, and written failure analysis in the case-file format. Contract, remote, flexible hours.</p>
+          <div class="ctas" style="margin-top:20px"><a class="btn btn-line btn-sm" href="mailto:nick@peakingwaters.com?subject=Evaluation%20work">Start a conversation</a></div>
+        </div>
+        <div class="card">
+          <div class="step-n">FOR TEAMS SHIPPING AI-WRITTEN CODE</div>
+          <h3>Agent-built code review</h3>
+          <p>We read what your team or your agents shipped, run it against real cases, red-team the money paths, secrets and shared accounts, and hand back case files ranked by severity. Fixed price, quoted after a 20-minute look.</p>
+          <div class="ctas" style="margin-top:20px"><a class="btn btn-line btn-sm" href="mailto:nick@peakingwaters.com?subject=Agent-built%20code%20review">Scope a review</a></div>
+        </div>
+      </div>
+      <p style="margin-top:28px;font-size:15px">Private equity sponsor or portfolio company? The <a href="/portfolio.html" style="color:#fff">portfolio AI program</a> is still running.</p>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="ind2-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="check owner">
-      <div><b id="ind2-title">Not PE-backed? Same playbook.</b><p>Owner-led and family companies have the same margin, capacity, and reporting problems, and usually decide faster. We start with the same one-week diagnostic, measure against your own baseline, and build what pays. If you’re preparing to sell, it also strengthens the story you take to buyers.</p></div>
-      <a class="btn" data-link="booking" href="#contact">Talk to Nick</a>
-    </div>
-  </div>
-</section>
-
-<section class="pricing" id="engage" aria-labelledby="engage-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="engage-title">Engagements.</h2><p>Fixed scope and price, written before work starts. Billed to the sponsor or directly to the company.</p></div>
-    <div class="eng4">
-      <div class="plan"><p class="pick">Start here</p><h3>Company diagnostic</h3><p class="for">Where AI moves the number in one portfolio company.</p><p class="price">$6,000</p><p class="setup">One week</p><ul><li>Sessions with management</li><li>Ranked, sized opportunities</li><li>Build plan and baseline</li><li>Credited toward a build</li></ul><a class="btn" data-link="booking" href="#contact">Pick a company</a></div>
-      <div class="plan main"><p class="pick">Where value is created</p><h3>Value creation build</h3><p class="for">One production system, shipped and measured.</p><p class="price">$25,000<small> from</small></p><p class="setup">Three to six weeks</p><ul><li>Built with the management team</li><li>Tested on real cases first</li><li>Measured against baseline</li><li>Owned by the company</li></ul><a class="btn quiet" data-link="booking" href="#contact">Scope a build</a></div>
-      <div class="plan"><p class="pick"></p><h3>Portfolio AI partner</h3><p class="for">A fractional AI operating partner across your portfolio.</p><p class="price">$15,000<small> / month from</small></p><p class="setup">About two days a week</p><ul><li>Portfolio-wide AI playbook</li><li>Rollouts across companies</li><li>Sponsor-level reporting</li></ul><a class="btn quiet" data-link="booking" href="#contact">Discuss the role</a></div>
-      <div class="plan"><p class="pick"></p><h3>AI diligence</h3><p class="for">AI exposure and upside on a target, before you sign.</p><p class="price">$10,000<small> from</small></p><p class="setup">One to two weeks</p><ul><li>Review of documents and data</li><li>Where AI threatens the model</li><li>Upside you can underwrite</li></ul><a class="btn quiet" data-link="booking" href="#contact">Discuss a deal</a></div>
-    </div>
-    <p class="terms">Invoiced by Peaking Waters LLC. NDAs and data room terms signed before any details are shared.</p>
-  </div>
-</section>
-
-<section aria-labelledby="std-title">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="std-title">How the work is governed.</h2></div>
-    <div class="stds">
-      <div><b>Baseline before build</b><p>We agree what we’re measuring and record where it stands before anything is built.</p></div>
-      <div><b>Management stays in charge</b><p>The CEO or COO approves scope and launch. We work alongside the team, not around it.</p></div>
-      <div><b>Tested before launch</b><p>Every system passes a test built from the company’s real cases, twice in a row, before it goes live.</p></div>
-      <div><b>Data stays in the company</b><p>Business-grade AI accounts that don’t train on your data, systems the company owns, and written rules on what reaches a model.</p></div>
-      <div><b>The company owns it</b><p>Code, accounts, and documentation belong to the portfolio company. Nothing to unwind at exit.</p></div>
-      <div><b>One written update, weekly</b><p>Sent to the sponsor and management together: what shipped, what it changed, what needs a decision.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="segs" aria-labelledby="bg-title">
-  <div class="wrap two">
-    <div>
-      <h2 id="bg-title">Led by Nick Conenna.</h2>
-      <p class="lede">An applied AI architect who builds production systems himself, and an owner-investor. Since leaving medical diagnostics, Nick has worked on the ownership side: actively managing and growing private and family capital across real estate, digital assets, and operating companies, including the ventures he builds under Peaking Waters LLC. Before that, a decade in diagnostics sales: top 5% of Quest Diagnostics’ national sales force, and a New York territory built from zero for Shiel Medical Laboratory. MBA in Management Information Systems, Hofstra.</p>
-      <p class="lede">That’s why he thinks like a sponsor. He has measured returns on his own capital and knows the difference between a demo and a number that shows up in the P&amp;L. Based in the Charlotte area, working with management teams wherever they are.</p>
-    </div>
-    <div class="proof">
-      <h2>Systems he built and runs.</h2>
-      <ul>
-        <li><a href="https://fairrateindex.com">Fair Rate Index</a><span>A national pricing index across 8 trades and 50 states, with automated intake and subscriptions.</span></li>
-        <li><a href="https://heyamicus.com">heyamicus</a><span>An AI legal research assistant.</span></li>
-        <li><a href="https://www.yskaipe.com/">YSKAIPE Publishing</a><span>A one-person production pipeline, from manuscript to live on Amazon.</span></li>
-        <li><a href="/scan.html">Portfolio company AI scan</a><span>Runs on this site with no one at the keyboard.</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section aria-label="Portfolio company AI scan">
-  <div class="wrap">
-    <div class="scanband">
-      <div><h2>Run a quick scan on a portfolio company.</h2><p>Describe the company and where time or money leaks. In about a minute you get the three highest-return AI opportunities, effort for each, and where we’d start.</p></div>
-      <a class="btn" href="/scan.html" data-track="band_scan">Run the free scan</a>
-    </div>
-  </div>
-</section>
-
-<section class="faq" aria-labelledby="faq-title" style="padding-top:0">
-  <div class="wrap narrow">
-    <h2 id="faq-title" style="margin-bottom:20px">Questions sponsors and CEOs ask.</h2>
-    <details><summary>How do you work with management teams that are already stretched?</summary><p>The diagnostic takes a few hours of management time across one week. During a build we need one owner on the company side for about an hour a week, plus access to the people who do the work today.</p></details>
-    <details><summary>Can this run across several portfolio companies?</summary><p>Yes, and that’s where the economics improve. Start with one company, prove the number, then adapt the system for the next. The Portfolio AI partner engagement is built for that.</p></details>
-    <details><summary>Why a small firm instead of a large consultancy?</summary><p>Speed and accountability. You work directly with the person building the system, decisions happen in hours, and you pay for building rather than layers of staffing. If a project genuinely needs a larger team, we’ll say so before it starts.</p></details>
-    <details><summary>How do you handle confidential and deal data?</summary><p>NDA and data room terms first. We use business-grade AI accounts that don’t train on customer data, keep data in systems the company or sponsor owns, and agree in writing what can be sent to a model.</p></details>
-    <details><summary>Do you replace the company’s IT team or vendors?</summary><p>No. We build alongside them and inside their systems where possible, and hand everything over documented.</p></details>
-    <details><summary>We’re not PE-backed. Is this for us?</summary><p>Yes. Everything here works the same for an owner-led company: a one-week diagnostic, a baseline, then a build that pays for itself. Engagements are billed directly to the company.</p></details>
-    <details><summary>Is this only for Charlotte firms?</summary><p>No. We’re based in the Charlotte area and glad to meet in person, but most of the work is remote and we work with sponsors and companies anywhere in the US.</p></details>
-  </div>
-</section>
-
-<section class="contact" id="contact" aria-labelledby="contact-title">
-  <div class="wrap">
-    <h2 id="contact-title">Pick one portfolio company. We’ll show you where AI moves the number.</h2>
-    <p>Twenty minutes with Nick. Bring one company, yours or a portfolio company, and its biggest operating headache. You’ll leave knowing whether AI can move it, roughly what it takes, and what a diagnostic would cover.</p>
-    <div class="cta-row">
-      <a class="btn" data-link="booking" data-track="contact_call" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20conversation">Book 20 minutes</a>
-      <a class="btn quiet" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20portfolio%20company">Email Nick</a>
-    </div>
-    <p class="tryline dark" data-phone-wrap hidden>Or call <a data-phone href="#"></a>.</p>
-  </div>
-</section>
-
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>CoreKit AI, led by Nick Conenna. A Peaking Waters LLC company, Cornelius, North Carolina.</span>
-    <nav aria-label="Footer">
-      <a href="/brief.html">One-page brief</a>
-      <a href="/scan.html">AI scan</a>
-      <a href="/how-we-build.html">How the work runs</a>
-      <a href="https://www.linkedin.com/in/nickconenna/">LinkedIn</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/terms.html">Terms</a>
-    </nav>
+    <div>CoreKit AI, led by Nick Conenna. A Peaking Waters LLC company, Cornelius, North Carolina.</div>
+    <div>
+      <a href="/log.html">Field log</a><a href="/method.html">Method</a><a href="/eval-kit.md">Eval kit</a><a href="/portfolio.html">Portfolio AI</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
+    </div>
   </div>
 </footer>
-
-<script src="assets/config.js"></script>
-<script src="assets/links.js"></script>
-<script>
-(function(){
-  /* ---- Set these and every button updates ---- */
-  var BOOKING_URL = "https://cal.com/nickconenna/intro";   // e.g. "https://cal.com/nickconenna/20min"
-  var PHONE = "";         // optional
-  if (BOOKING_URL) document.querySelectorAll('[data-link="booking"]').forEach(function(a){ a.href = BOOKING_URL; a.target = "_blank"; a.rel = "noopener"; });
-  if (PHONE) {
-    var d = PHONE.replace(/\D/g,"").slice(-10), pretty = "(" + d.slice(0,3) + ") " + d.slice(3,6) + "-" + d.slice(6);
-    document.querySelectorAll("[data-phone]").forEach(function(a){ a.href = "tel:" + PHONE; a.textContent = pretty; });
-    document.querySelectorAll("[data-phone-wrap]").forEach(function(el){ el.hidden = false; });
-  }
-})();
-</script>
 </body>
 </html>
