@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const { createHandler } = await import(process.argv[2]);
+const calls = []; const h = createHandler({ ownedKeys: new Set(['ck_core']), fulfill: (id, keys) => calls.push([id, keys]) });
+const ev = (id, keys) => ({ id, type: 'checkout.session.completed', data: { object: { id: 'cs_' + id, line_items: keys.map(k => ({ lookup_key: k })) } } });
+assert.deepEqual(h(ev('e1', ['fri_combo_yearly'])), { status: 200, action: 'not-ours' }, 'foreign sale must be ignored with 200');
+assert.equal(calls.length, 0, 'foreign sale must not be fulfilled');
+assert.equal(h(ev('e2', ['ck_core'])).action, 'fulfilled');
+assert.equal(h(ev('e2', ['ck_core'])).action, 'duplicate', 'retry must not fulfill twice');
+assert.equal(calls.length, 1);
+h(ev('e3', ['ck_core', 'fri_home']));
+assert.deepEqual(calls[1][1], ['ck_core'], 'mixed cart: only owned items');
+assert.equal(h({ id: 'e4', type: 'invoice.paid' }).status, 200, 'unknown event types return 200');
+console.log('T-01 PASS');

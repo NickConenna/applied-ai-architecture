@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://corekitai.com/img/ckai-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/lab.css">
 </head>
 <body>
@@ -19,10 +19,11 @@
   <div class="wrap">
     <a class="brand" href="/"><span class="plate"><i></i>CKAI<i></i></span>CoreKit AI</a>
     <nav class="nav">
-      <a href="/">Lab</a>
+      <a href="/translate.html">Where I fit</a>
       <a href="/log.html" aria-current="page">Field log</a>
+      <a href="/tasks.html">Task bank</a>
       <a href="/method.html">Method</a>
-      <a href="/#work">Work with us</a>
+      <a href="/#work">Let's work</a>
     </nav>
     <a class="btn btn-dark btn-sm" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20field%20log">Email Nick</a>
   </div>
@@ -31,8 +32,8 @@
 <main>
   <div class="hero wrap" style="padding-bottom:40px">
     <div class="eyebrow"><span class="dot"></span>Field log · updated December 2026</div>
-    <h1 style="max-width:18ch">Where the models broke, and how we caught it</h1>
-    <p class="lede">Every case below comes from real build sessions on live Peaking Waters products in 2026. The code and commands came from coding models, mostly Claude, working under my direction. The misses were caught in review and testing, sometimes by me and sometimes by the model on a second look. Keys, account IDs and customer data are left out.</p>
+    <h1 style="max-width:18ch">Where the models broke, and how I caught it</h1>
+    <p class="lede">Every case here happened on a live product I run, this year. Claude wrote most of the code and commands while I directed the work. Sometimes I caught the miss, sometimes Claude caught it on a second look. Either way, it's written down. No keys, no account IDs, no customer data.</p>
   </div>
 
   <section style="padding-top:40px">
@@ -48,7 +49,7 @@
         <button aria-pressed="false" data-f="fp">False alarms</button>
       </div>
 
-      <article class="case" id="CK-001" data-tags="sev-high scope-leak">
+      <article class="case haz" id="CK-001" data-tags="sev-high scope-leak">
         <div class="case-top">
           <div><div class="case-id">CK-001 · OCT 2026 · COREKIT AI FULFILLMENT</div><h3>One brand's buyer got the other brand's welcome kit</h3></div>
           <div><span class="tag sev-high">HIGH</span><span class="tag">scope leak</span><span class="tag">multi-tenant</span></div>
@@ -79,7 +80,7 @@
         </dl>
       </article>
 
-      <article class="case" id="CK-003" data-tags="sev-high false-pass">
+      <article class="case haz" id="CK-003" data-tags="sev-high false-pass">
         <div class="case-top">
           <div><div class="case-id">CK-003 · OCT 2026 · FAIR RATE INDEX CLEANUP</div><h3>A link check that couldn't fail</h3></div>
           <div><span class="tag sev-high">HIGH</span><span class="tag">false pass</span><span class="tag">shell</span></div>
@@ -108,7 +109,7 @@
         </dl>
       </article>
 
-      <article class="case" id="CK-005" data-tags="sev-high config">
+      <article class="case haz" id="CK-005" data-tags="sev-high config">
         <div class="case-top">
           <div><div class="case-id">CK-005 · OCT 2026 · FAIR RATE INDEX AI PIPELINES</div><h3>One API flag took down every AI pipeline at once</h3></div>
           <div><span class="tag sev-high">HIGH</span><span class="tag">API contract</span></div>
@@ -123,7 +124,7 @@
         </dl>
       </article>
 
-      <article class="case" id="CK-006" data-tags="sev-high unsafe">
+      <article class="case haz" id="CK-006" data-tags="sev-high unsafe">
         <div class="case-top">
           <div><div class="case-id">CK-006 · MAR 2026 · YSKAIPE MARKETPLACE</div><h3>Confident theories, destructive fixes</h3></div>
           <div><span class="tag sev-high">HIGH</span><span class="tag">misdiagnosis</span><span class="tag">unsafe command</span></div>
@@ -153,7 +154,7 @@
         </dl>
       </article>
 
-      <article class="case" id="CK-008" data-tags="sev-high secrets">
+      <article class="case haz" id="CK-008" data-tags="sev-high secrets">
         <div class="case-top">
           <div><div class="case-id">CK-008 · NOV 2026 · FAIR RATE INDEX REPO</div><h3>Live keys riding along in a project archive</h3></div>
           <div><span class="tag sev-high">HIGH</span><span class="tag">secrets</span></div>
@@ -180,7 +181,7 @@
         </dl>
       </article>
 
-      <p class="note" style="margin-top:28px">Case files follow the <a href="/method.html#kit">CoreKit case-file template</a>. Want one of your own systems reviewed this way? <a href="/#work">Work with the lab</a>.</p>
+      <p class="note" style="margin-top:28px">Case files follow the <a href="/method.html#kit">CoreKit case-file template</a>. Want your own system checked this way? <a href="/#work">Let's work</a>.</p>
     </div>
   </section>
 </main>
@@ -189,7 +190,7 @@
   <div class="wrap">
     <div>CoreKit AI, led by Nick Conenna. A Peaking Waters LLC company, Cornelius, North Carolina.</div>
     <div>
-      <a href="/">Lab</a><a href="/method.html">Method</a><a href="/eval-kit.md">Eval kit</a><a href="/portfolio.html">Portfolio AI</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
+      <a href="/">Home</a><a href="/translate.html">Where I fit</a><a href="/log.html">Field log</a><a href="/tasks.html">Task bank</a><a href="/method.html">Method</a><a href="/eval-kit.md">Eval kit</a><a href="/portfolio.html">Portfolio AI</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
     </div>
   </div>
 </footer>

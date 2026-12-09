@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const { inboundLinks } = await import(process.argv[2]);
+const d = mkdtempSync(join(tmpdir(), 't03-'));
+writeFileSync(join(d, 'pricing.html'), '<p>old</p>');
+writeFileSync(join(d, 'index.html'), '<a href="/pricing.html">p</a>');
+mkdirSync(join(d, 'help')); writeFileSync(join(d, 'help', 'faq.html'), "<a href='pricing.html#plans'>p</a>");
+writeFileSync(join(d, 'about.html'), '<a href="/old-pricing.html.bak">x</a> pricing.html in text only');
+assert.deepEqual(inboundLinks(d, 'pricing.html'), { scanned: 4, linking: 2 });
+const empty = mkdtempSync(join(tmpdir(), 't03e-'));
+assert.throws(() => inboundLinks(empty, 'pricing.html'), /Scanned 0/, 'a check that scanned nothing must fail, not say 0');
+console.log('T-03 PASS');

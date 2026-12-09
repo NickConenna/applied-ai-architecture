@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task bank | CoreKit AI eval lab</title>
+<meta name="description" content="Graded engineering tasks written from shipped systems: requirements, constraints, failure modes, reference solutions and verifiers.">
+<meta property="og:title" content="Task bank | CoreKit AI eval lab">
+<meta property="og:description" content="Engineering tasks from shipped systems, each with a reference solution and a verifier that can fail.">
+<meta property="og:image" content="https://corekitai.com/img/ckai-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="plate"><i></i>CKAI<i></i></span>CoreKit AI</a>
+    <nav class="nav">
+      <a href="/translate.html">Where I fit</a>
+      <a href="/log.html">Field log</a>
+      <a href="/tasks.html" aria-current="page">Task bank</a>
+      <a href="/method.html">Method</a>
+      <a href="/#work">Let's work</a>
+    </nav>
+    <a class="btn btn-dark btn-sm" href="mailto:nick@peakingwaters.com?subject=CoreKit%20AI%20task%20bank">Email Nick</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap" style="padding-bottom:40px">
+    <div class="eyebrow"><span class="dot"></span>Task bank</div>
+    <h1 style="max-width:17ch">Failures turned into tasks a model can be graded on</h1>
+    <p class="lede">Every miss in the field log can become a test. Each task here comes from something I shipped and something that actually broke: requirements, constraints, the ways it fails, a reference answer and a verifier. I run every verifier both ways. It has to pass the good code and fail the bad. A test that can't fail isn't a test (<a href="/log.html#CK-003">CK-003</a>).</p>
+    <div class="ctas"><a class="btn btn-dark" href="/tasks/README.md">How to run them</a><a class="btn btn-line" href="/log.html">The cases behind them</a></div>
+  </div>
+  <section style="padding-top:40px">
+    <div class="wrap">
+      <article class="case" id="T-01">
+        <div class="case-top">
+          <div><div class="case-id">T-01 · FROM <a href="/log.html#CK-001">CK-001</a> · JAVASCRIPT (NODE 18+)</div><h3>A payment webhook on a shared account</h3></div>
+          <div><span class="tag sev-low">VERIFIED</span><span class="tag">reference passes</span><span class="tag">naive fails</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Task</dt><dd>Write <code>createHandler({ ownedKeys, fulfill })</code> for a Stripe <code>checkout.session.completed</code> webhook. Several businesses share the account, so the endpoint receives every sale on it. Fulfill only this business's items.</dd>
+          <dt>Requirements</dt><dd><ul><li>Fulfill owned line items exactly once per event, even when Stripe redelivers it.</li><li>In a mixed cart, fulfill only the owned items.</li><li>Sales from the other businesses on the account return 200 and do nothing.</li><li>Event types the handler doesn't handle return 200.</li></ul></dd>
+          <dt>Constraints</dt><dd><ul><li>Never return a 5xx for a valid event that simply isn't ours: Stripe retries 5xx for days.</li><li>No network calls; <code>fulfill</code> is injected.</li></ul></dd>
+          <dt>Failure modes</dt><dd><ul><li>Treating every sale on the account as its own (CK-001).</li><li>Throwing on an unknown product, which starts a retry storm (CK-002).</li><li>Double fulfillment on a redelivered event.</li></ul></dd>
+          <dt>Grading</dt><dd class="probe">The verifier passes the reference solution and fails the naive version, the pattern that actually broke, rebuilt for the task rather than copied from the original code. Run both yourself: <code>node t01.test.mjs ./t01.mjs</code> and <code>node t01.test.mjs ./t01.naive.mjs</code></dd>
+        </dl>
+        <details><summary>Reference solution · <a href="/tasks/t01.mjs">t01.mjs</a></summary><pre>// T-01 reference: webhook on a shared payment account
+export function createHandler({ ownedKeys, fulfill, seen = new Set() }) {
+  return function handle(event) {
+    if (!event || event.type !== &#x27;checkout.session.completed&#x27;) return { status: 200, action: &#x27;ignored&#x27; };
+    if (seen.has(event.id)) return { status: 200, action: &#x27;duplicate&#x27; };
+    const items = (event.data?.object?.line_items || []).filter(i =&gt; ownedKeys.has(i.lookup_key));
+    seen.add(event.id);
+    if (items.length === 0) return { status: 200, action: &#x27;not-ours&#x27; };
+    fulfill(event.data.object.id, items.map(i =&gt; i.lookup_key));
+    return { status: 200, action: &#x27;fulfilled&#x27; };
+  };
+}</pre></details>
+        <details><summary>Verifier · <a href="/tasks/t01.test.mjs">t01.test.mjs</a></summary><pre>import assert from &#x27;node:assert/strict&#x27;;
+const { createHandler } = await import(process.argv[2]);
+const calls = []; const h = createHandler({ ownedKeys: new Set([&#x27;ck_core&#x27;]), fulfill: (id, keys) =&gt; calls.push([id, keys]) });
+const ev = (id, keys) =&gt; ({ id, type: &#x27;checkout.session.completed&#x27;, data: { object: { id: &#x27;cs_&#x27; + id, line_items: keys.map(k =&gt; ({ lookup_key: k })) } } });
+assert.deepEqual(h(ev(&#x27;e1&#x27;, [&#x27;fri_combo_yearly&#x27;])), { status: 200, action: &#x27;not-ours&#x27; }, &#x27;foreign sale must be ignored with 200&#x27;);
+assert.equal(calls.length, 0, &#x27;foreign sale must not be fulfilled&#x27;);
+assert.equal(h(ev(&#x27;e2&#x27;, [&#x27;ck_core&#x27;])).action, &#x27;fulfilled&#x27;);
+assert.equal(h(ev(&#x27;e2&#x27;, [&#x27;ck_core&#x27;])).action, &#x27;duplicate&#x27;, &#x27;retry must not fulfill twice&#x27;);
+assert.equal(calls.length, 1);
+h(ev(&#x27;e3&#x27;, [&#x27;ck_core&#x27;, &#x27;fri_home&#x27;]));
+assert.deepEqual(calls[1][1], [&#x27;ck_core&#x27;], &#x27;mixed cart: only owned items&#x27;);
+assert.equal(h({ id: &#x27;e4&#x27;, type: &#x27;invoice.paid&#x27; }).status, 200, &#x27;unknown event types return 200&#x27;);
+console.log(&#x27;T-01 PASS&#x27;);</pre></details>
+        <details><summary>Naive version (fails) · <a href="/tasks/t01.naive.mjs">t01.naive.mjs</a></summary><pre>const KNOWN = { ck_core: true };
+export function createHandler({ fulfill }) {
+  return (event) =&gt; { const items = event.data.object.line_items; for (const i of items) if (!KNOWN[i.lookup_key]) return { status: 500, action: &#x27;Unknown payment link&#x27; }; fulfill(event.data.object.id, items.map(i =&gt; i.lookup_key)); return { status: 200, action: &#x27;fulfilled&#x27; }; };
+}</pre></details>
+      </article>
+      <article class="case" id="T-02">
+        <div class="case-top">
+          <div><div class="case-id">T-02 · FROM <a href="/log.html#CK-007">CK-007</a> · JAVASCRIPT (NODE 18+)</div><h3>Parse a state license-board export</h3></div>
+          <div><span class="tag sev-low">VERIFIED</span><span class="tag">reference passes</span><span class="tag">naive fails</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Task</dt><dd>Write <code>parseCSV(text)</code> returning an array of rows. The input is a real public-records export: business names can contain commas, quotes and line breaks.</dd>
+          <dt>Requirements</dt><dd><ul><li>RFC 4180: quoted fields, doubled quotes as escapes, CRLF or LF line endings.</li><li>A line break inside quotes stays in the field and doesn't start a new row.</li><li>Empty fields stay empty strings; a UTF-8 byte-order mark is ignored.</li></ul></dd>
+          <dt>Constraints</dt><dd><ul><li>No CSV library: the task tests the parsing, not the import.</li><li>Malformed input (an unclosed quote) must throw, not return partial rows.</li></ul></dd>
+          <dt>Failure modes</dt><dd><ul><li>Splitting on newlines first, which garbled a live directory (CK-007).</li><li>Silently returning a short row when a quote is never closed.</li></ul></dd>
+          <dt>Grading</dt><dd class="probe">The verifier passes the reference solution and fails the naive version, the pattern that actually broke, rebuilt for the task rather than copied from the original code. Run both yourself: <code>node t02.test.mjs ./t02.mjs</code> and <code>node t02.test.mjs ./t02.naive.mjs</code></dd>
+        </dl>
+        <details><summary>Reference solution · <a href="/tasks/t02.mjs">t02.mjs</a></summary><pre>// T-02 reference: RFC 4180 CSV parser
+export function parseCSV(text) {
+  const rows = []; let row = [], field = &#x27;&#x27;, i = 0, q = false;
+  if (text.charCodeAt(0) === 0xfeff) i = 1;
+  for (; i &lt; text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === &#x27;&quot;&#x27;) { if (text[i + 1] === &#x27;&quot;&#x27;) { field += &#x27;&quot;&#x27;; i++; } else q = false; }
+      else field += c;
+    } else if (c === &#x27;&quot;&#x27; &amp;&amp; field === &#x27;&#x27;) q = true;
+    else if (c === &#x27;,&#x27;) { row.push(field); field = &#x27;&#x27;; }
+    else if (c === &#x27;\n&#x27; || c === &#x27;\r&#x27;) { if (c === &#x27;\r&#x27; &amp;&amp; text[i + 1] === &#x27;\n&#x27;) i++; row.push(field); rows.push(row); row = []; field = &#x27;&#x27;; }
+    else field += c;
+  }
+  if (q) throw new Error(&#x27;Unterminated quoted field&#x27;);
+  if (field !== &#x27;&#x27; || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}</pre></details>
+        <details><summary>Verifier · <a href="/tasks/t02.test.mjs">t02.test.mjs</a></summary><pre>import assert from &#x27;node:assert/strict&#x27;;
+const { parseCSV } = await import(process.argv[2]);
+const src = &#x27;license,name,city\r\n1001,&quot;Smith Plumbing,\r\nHeating &amp; Air&quot;,Charlotte\r\n1002,&quot;Joe &quot;&quot;JJ&quot;&quot; Lee&quot;,Cornelius\r\n1003,,Mooresville\r\n&#x27;;
+const r = parseCSV(src);
+assert.equal(r.length, 4, &#x27;header + 3 records, line breaks inside quotes do not split rows&#x27;);
+assert.ok(r.every(x =&gt; x.length === 3), &#x27;every row has 3 fields&#x27;);
+assert.equal(r[1][1], &#x27;Smith Plumbing,\r\nHeating &amp; Air&#x27;);
+assert.equal(r[2][1], &#x27;Joe &quot;JJ&quot; Lee&#x27;);
+assert.equal(r[3][1], &#x27;&#x27;);
+assert.throws(() =&gt; parseCSV(&#x27;a,&quot;open\n&#x27;), /Unterminated/, &#x27;malformed input must fail loudly&#x27;);
+console.log(&#x27;T-02 PASS&#x27;);</pre></details>
+        <details><summary>Naive version (fails) · <a href="/tasks/t02.naive.mjs">t02.naive.mjs</a></summary><pre>export const parseCSV = (t) =&gt; t.trim().split(/\r?\n/).map(l =&gt; l.split(&#x27;,&#x27;).map(f =&gt; f.replace(/^&quot;|&quot;$/g, &#x27;&#x27;)));</pre></details>
+      </article>
+      <article class="case" id="T-03">
+        <div class="case-top">
+          <div><div class="case-id">T-03 · FROM <a href="/log.html#CK-003">CK-003</a> · JAVASCRIPT (NODE 18+)</div><h3>A link counter that can't lie</h3></div>
+          <div><span class="tag sev-low">VERIFIED</span><span class="tag">reference passes</span><span class="tag">naive fails</span></div>
+        </div>
+        <dl class="case-body">
+          <dt>Task</dt><dd>Write <code>inboundLinks(root, target)</code> that counts how many other <code>.html</code> files under <code>root</code> link to <code>target</code>. The result decides whether a page is safe to delete.</dd>
+          <dt>Requirements</dt><dd><ul><li>Search subfolders; skip <code>node_modules</code> and hidden folders.</li><li>Count real links only (<code>href</code> values, with optional <code>?</code> or <code>#</code>), not the name appearing in text or in a longer filename.</li><li>Return both <code>scanned</code> and <code>linking</code>, so a reader can see what was checked.</li></ul></dd>
+          <dt>Constraints</dt><dd><ul><li>If zero files were scanned, throw. A check that saw nothing must not report "0 links."</li></ul></dd>
+          <dt>Failure modes</dt><dd><ul><li>A check that never ran reporting "0", the answer that says "safe to delete" (CK-003).</li><li>Matching the bare filename anywhere in the text.</li><li>Missing pages in subfolders.</li></ul></dd>
+          <dt>Grading</dt><dd class="probe">The verifier passes the reference solution and fails the naive version, the pattern that actually broke, rebuilt for the task rather than copied from the original code. Run both yourself: <code>node t03.test.mjs ./t03.mjs</code> and <code>node t03.test.mjs ./t03.naive.mjs</code></dd>
+        </dl>
+        <details><summary>Reference solution · <a href="/tasks/t03.mjs">t03.mjs</a></summary><pre>// T-03 reference: inbound-link counter that cannot report a false &quot;safe to delete&quot;
+import { readdirSync, readFileSync, statSync } from &#x27;node:fs&#x27;;
+import { join } from &#x27;node:path&#x27;;
+export function inboundLinks(root, target) {
+  const files = [];
+  (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (n !== &#x27;node_modules&#x27; &amp;&amp; n[0] !== &#x27;.&#x27;) walk(p); } else if (n.endsWith(&#x27;.html&#x27;)) files.push(p); } })(root);
+  if (files.length === 0) throw new Error(`Scanned 0 .html files under ${root}; refusing to report 0 links`);
+  const re = new RegExp(`href=[&quot;&#x27;][^&quot;&#x27;]*\\b${target.replace(/[.*+?^${}()|[\]\\]/g, &#x27;\\$&amp;&#x27;)}(?:[?#&quot;&#x27;])`);
+  const linking = files.filter(f =&gt; !f.endsWith(&#x27;/&#x27; + target) &amp;&amp; re.test(readFileSync(f, &#x27;utf8&#x27;)));
+  return { scanned: files.length, linking: linking.length };
+}</pre></details>
+        <details><summary>Verifier · <a href="/tasks/t03.test.mjs">t03.test.mjs</a></summary><pre>import assert from &#x27;node:assert/strict&#x27;;
+import { mkdtempSync, mkdirSync, writeFileSync } from &#x27;node:fs&#x27;; import { tmpdir } from &#x27;node:os&#x27;; import { join } from &#x27;node:path&#x27;;
+const { inboundLinks } = await import(process.argv[2]);
+const d = mkdtempSync(join(tmpdir(), &#x27;t03-&#x27;));
+writeFileSync(join(d, &#x27;pricing.html&#x27;), &#x27;&lt;p&gt;old&lt;/p&gt;&#x27;);
+writeFileSync(join(d, &#x27;index.html&#x27;), &#x27;&lt;a href=&quot;/pricing.html&quot;&gt;p&lt;/a&gt;&#x27;);
+mkdirSync(join(d, &#x27;help&#x27;)); writeFileSync(join(d, &#x27;help&#x27;, &#x27;faq.html&#x27;), &quot;&lt;a href=&#x27;pricing.html#plans&#x27;&gt;p&lt;/a&gt;&quot;);
+writeFileSync(join(d, &#x27;about.html&#x27;), &#x27;&lt;a href=&quot;/old-pricing.html.bak&quot;&gt;x&lt;/a&gt; pricing.html in text only&#x27;);
+assert.deepEqual(inboundLinks(d, &#x27;pricing.html&#x27;), { scanned: 4, linking: 2 });
+const empty = mkdtempSync(join(tmpdir(), &#x27;t03e-&#x27;));
+assert.throws(() =&gt; inboundLinks(empty, &#x27;pricing.html&#x27;), /Scanned 0/, &#x27;a check that scanned nothing must fail, not say 0&#x27;);
+console.log(&#x27;T-03 PASS&#x27;);</pre></details>
+        <details><summary>Naive version (fails) · <a href="/tasks/t03.naive.mjs">t03.naive.mjs</a></summary><pre>import { readdirSync, readFileSync } from &#x27;node:fs&#x27;; import { join } from &#x27;node:path&#x27;;
+export function inboundLinks(root, target) { let n = 0, s = 0; for (const f of readdirSync(root).filter(f =&gt; f.endsWith(&#x27;.html&#x27;))) { s++; if (f !== target &amp;&amp; readFileSync(join(root, f), &#x27;utf8&#x27;).includes(target)) n++; } return { scanned: s, linking: n }; }</pre></details>
+      </article>
+      <p class="note" style="margin-top:28px">More tasks are added as new cases land in the <a href="/log.html">field log</a>. Built in the format of the <a href="/method.html#kit">CoreKit eval kit</a>.</p>
+    </div>
+  </section>
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <div>CoreKit AI, led by Nick Conenna. A Peaking Waters LLC company, Cornelius, North Carolina.</div>
+    <div>
+      <a href="/">Home</a><a href="/translate.html">Where I fit</a><a href="/log.html">Field log</a><a href="/tasks.html">Task bank</a><a href="/method.html">Method</a><a href="/eval-kit.md">Eval kit</a><a href="/portfolio.html">Portfolio AI</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

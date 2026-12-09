@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+const { parseCSV } = await import(process.argv[2]);
+const src = 'license,name,city\r\n1001,"Smith Plumbing,\r\nHeating & Air",Charlotte\r\n1002,"Joe ""JJ"" Lee",Cornelius\r\n1003,,Mooresville\r\n';
+const r = parseCSV(src);
+assert.equal(r.length, 4, 'header + 3 records, line breaks inside quotes do not split rows');
+assert.ok(r.every(x => x.length === 3), 'every row has 3 fields');
+assert.equal(r[1][1], 'Smith Plumbing,\r\nHeating & Air');
+assert.equal(r[2][1], 'Joe "JJ" Lee');
+assert.equal(r[3][1], '');
+assert.throws(() => parseCSV('a,"open\n'), /Unterminated/, 'malformed input must fail loudly');
+console.log('T-02 PASS');
